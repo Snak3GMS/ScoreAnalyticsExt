@@ -82,7 +82,14 @@ export class RsSchoolApi {
    * @param {AbortSignal} [signal]
    */
   getSession(signal) {
-    return this.requestJson('/api/session', { signal });
+    return this.requestJson('/api/v2/session', { signal });
+  }
+
+  /**
+   * @param {AbortSignal} [signal]
+   */
+  getMyCourses(signal) {
+    return this.requestJson('/api/v2/profile/me/courses', { signal });
   }
 
   /**
@@ -127,6 +134,17 @@ export class RsSchoolApi {
       `/api/v2/course/${encodeURIComponent(String(courseId))}/students/score?${params.toString()}`,
       { signal },
     );
+  }
+
+  /**
+   * @param {string | number} courseId
+   * @param {string} githubId
+   * @param {AbortSignal} [signal]
+   */
+  getStudentScore(courseId, githubId, signal) {
+    const cId = encodeURIComponent(String(courseId));
+    const user = encodeURIComponent(githubId.trim().toLowerCase());
+    return this.requestJson(`/api/v2/course/${cId}/students/score/${user}`, { signal });
   }
 
   /**

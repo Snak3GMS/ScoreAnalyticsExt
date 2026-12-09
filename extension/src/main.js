@@ -137,12 +137,31 @@ export class ScoreAnalyticsApp {
     renderStatus(this.dom.output, 'Загрузка курсов...', 'loading');
 
     try {
-      const [session, allCourses] = await Promise.all([
+      const [session, myCourses] = await Promise.all([
         this.api.getSession(signal),
-        this.api.getCourses(signal),
+        this.api.getMyCourses(signal),
       ]);
 
-      const courses = filterUserCourses(allCourses, session?.data?.courses);
+      if (session?.githubId && !this.dom.githubInput.value) {
+        this.dom.githubInput.value = session.githubId;
+      }
+
+      const seen = new Set();
+      const courses = [];
+      if (Array.isArray(myCourses)) {
+        for (const course of myCourses) {
+          if (!course || course.id == null) {
+            continue;
+          }
+          const id = String(course.id);
+          if (seen.has(id)) {
+            continue;
+          }
+          seen.add(id);
+          courses.push({ id, name: String(course.name ?? id) });
+        }
+      }
+
       populateSelect(
         this.dom.courseSelect,
         courses.map((c) => ({ value: c.id, label: c.name })),
@@ -248,12 +267,29 @@ export class ScoreAnalyticsApp {
     renderStatus(this.dom.output, 'Загрузка личной аналитики...', 'loading');
 
     try {
-      const [scoreResponse, tasks] = await Promise.all([
-        this.api.getCourseScores(this.currentCourseId, { githubId, pageSize: 100 }, signal),
-        this.api.getTasks(this.currentCourseId, signal),
-      ]);
+      const tasksPromise = this.api.getTasks(this.currentCourseId, signal);
+      let scoreEntries = [];
 
-      const analytics = computeStudentAnalytics(scoreResponse?.content, tasks, {
+      try {
+        const student = await this.api.getStudentScore(this.currentCourseId, githubId, signal);
+        if (student && student.githubId) {
+          scoreEntries = [student];
+        }
+      } catch (err) {
+        if (err instanceof ApiError && err.code === 'HTTP_ERROR' && err.status === 404) {
+          const scoreResponse = await this.api.getCourseScores(
+            this.currentCourseId,
+            { githubId, pageSize: 100 },
+            signal,
+          );
+          scoreEntries = Array.isArray(scoreResponse?.content) ? scoreResponse.content : [];
+        } else {
+          throw err;
+        }
+      }
+
+      const tasks = await tasksPromise;
+      const analytics = computeStudentAnalytics(scoreEntries, tasks, {
         asPercentage: true,
       });
       renderStudentAnalytics(this.dom.output, analytics, { asPercentage: true });
@@ -298,7 +334,8 @@ export class ScoreAnalyticsApp {
         taskId,
         signal,
       );
-      renderCrossCheckFeedback(this.dom.output, response?.data?.reviews, maxScore);
+      const reviews = response?.data?.reviews ?? response?.reviews ?? [];
+      renderCrossCheckFeedback(this.dom.output, reviews, maxScore);
     } catch (error) {
       this.handleError(error);
     } finally {

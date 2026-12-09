@@ -59,4 +59,18 @@ describe('RsSchoolApi', () => {
     assert.equal(calls[0].options.credentials, 'include');
     assert.match(calls[1].url, /\/api\/course\/12%2F3\/student\/user%2Fname\/task\/99\/cross-check\/feedback$/);
   });
+
+  it('uses v2 session, profile courses, and direct student score endpoints', async () => {
+    const { fetchImpl, calls } = createMockFetch(200, {});
+    const api = new RsSchoolApi({ fetchImpl });
+
+    await api.getSession();
+    await api.getMyCourses();
+    await api.getStudentScore('36', 'Snak3GMS');
+
+    assert.match(calls[0].url, /\/api\/v2\/session$/);
+    assert.equal(calls[0].options.credentials, 'include');
+    assert.match(calls[1].url, /\/api\/v2\/profile\/me\/courses$/);
+    assert.match(calls[2].url, /\/api\/v2\/course\/36\/students\/score\/snak3gms$/);
+  });
 });
