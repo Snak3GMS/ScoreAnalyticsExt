@@ -1,6 +1,6 @@
 {
   "name": "score-analytics-ext",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "type": "module",
   "description": "Chrome Extension (Manifest V3) for RS School score, cross-check, and deadline analytics",
