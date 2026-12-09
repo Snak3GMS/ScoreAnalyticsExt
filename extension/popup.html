@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Score Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <section class="controls" aria-label="Параметры аналитики">
+      <div class="field">
+        <label for="course-select">Курс</label>
+        <select id="course-select">
+          <option value="" disabled selected hidden>Выберите курс</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="task-select">Таск</label>
+        <select id="task-select">
+          <option value="" disabled selected hidden>Выберите таск</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="github-input">GitHub ник</label>
+        <input id="github-input" type="text" placeholder="например, Snak3GMS" autocomplete="off">
+      </div>
+    </section>
+
+    <section class="actions" aria-label="Действия">
+      <button id="btn-my-analytics" type="button" class="btn btn-primary">My analytics</button>
+      <button id="btn-task-analytics" type="button" class="btn">Task analytics</button>
+      <select id="crosscheck-select" class="select-action" aria-label="CrossCheck Feedback">
+        <option value="" disabled selected hidden>CrossCheck Feedback</option>
+      </select>
+      <button id="btn-deadlines" type="button" class="btn">Deadline list</button>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div id="output" class="output"></div>
+      <div id="chart-container" class="chart-container"></div>
+    </section>
+  </main>
+
+  <script src="vendor/chart.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
